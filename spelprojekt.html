@@ -30,6 +30,11 @@ var enemyKol = 1;
     var playerKol = 2;
     var poang = 0;
     var tryckCooldown = 0; 
+    var objektAktivt = false;
+var objektX = 0;
+var objektY = 0;
+var objektHastighet = 8;
+var liv = 3;
     function update () {
     clearScreen()
         fill("lightblue");
@@ -101,6 +106,9 @@ var playerX = 205 + playerKol * 120;
         enemyKol = random (4);
         if (byggnad[enemyRad][enemyKol] < 2) {
     byggnad[enemyRad][enemyKol]++;
+    objektAktivt = true;
+objektX = 210 + enemyKol * 120;
+objektY = 170 + enemyRad * 120;
   }
  // slarNu = true;
  gulFonster[enemyRad][enemyKol] = true;
@@ -110,8 +118,16 @@ var playerX = 205 + playerKol * 120;
     //if (slarNu > 0) {
        // rectangle(180 + enemyKol * 120, 120 + enemyRad * 120, 90, 110, "yellow");
     //}
-    rectangle(200 + enemyKol * 120, 140 + enemyRad * 120, 45, 45, "orange");{
+    rectangle(200 + enemyKol * 120, 140 + enemyRad * 120, 45, 45, "darkRed");{
     }
+    if (objektAktivt) {
+  objektY += objektHastighet;
+  rectangle(objektX, objektY, 20, 20, "darkgray");
+
+  if (objektY > 1500) {
+    objektAktivt = false;
+  }
+}
     
     
 }
