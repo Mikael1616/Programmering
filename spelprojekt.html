@@ -9,13 +9,12 @@
   <script src="http://koda.nu/simple.js">
     // Skriv din kod här
     var byggnad = [
-        [0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0]
-    ]
-    //var slarNu = false;
+      [0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0]
+    ];
     var gulFonster = [
       [false, false, false, false, false, false, false],
       [false, false, false, false, false, false, false],
@@ -24,62 +23,71 @@
       [false, false, false, false, false, false, false]
     ];
     var enemyTimer = 0;
-var enemyRad = 0;
-var enemyKol = 1;
-    var playerRad = 1;
+    var enemyRad = 0;
+    var enemyKol = 1;
+    var playerRad = 4;
     var playerKol = 2;
+    var playerY = 1450; // <-- ÄNDRAT (sparas mellan bildrutor)
+    var paMarken = true;
+    var repAktivt = false;
+    var malRad = 4;
+    var repHastighet = 12;
     var poang = 0;
-    var tryckCooldown = 0; 
+    var tryckCooldown = 0;
     var objektAktivt = false;
-var objektX = 0;
-var objektY = 0;
-var objektHastighet = 8;
-var liv = 3;
-    function update () {
-    clearScreen()
-        fill("lightblue");
-        rectangle(150, 80, 880, 2000, "brown" );
-        rectangle (500, 1300, 150, 300, "gray")
-    rectangle (0, 1500, 4000, 2000, "green");
-    circle (2000, 70, 150, "yellow")    
-       for (var rad = 0; rad < 5; rad++) {
-        for (var kol = 0; kol < 7; kol++) {
-        var x = 180 + kol * 120;
-        var y = 120 + rad * 120;
-        rectangle(x, y, 90, 110, "white");
-        
+    var objektX = 0;
+    var objektY = 0;
+    var objektHastighet = 8;
+    var liv = 3;
 
-    if (gulFonster[rad][kol]) {
-      rectangle(x, y, 90, 110, "yellow");
-      rectangle(x + 5, y + 5, 80, 100, "yellow"); // <-- ÄNDRAT
-          } else if (byggnad[rad][kol] == 0) { // <-- ÄNDRAT
+    function update() {
+      clearScreen();
+      if (liv <= 0) {
+        fill("black");
+        text(300, 300, 50, "GAME OVER", "red");
+        text(300, 370, 30, "Poäng: " + poang, "white");
+        return;
+      }
+
+    //   var bgColor = "#0000FF"
+    //   var bgTrans = "99"
+
+      // text sträng till hex > ändra värdet > återställ till sträng 
+
+    //   fill(bgColor + bgTrans);
+      fill("lightblue");
+      rectangle(150, 80, 880, 2000, "brown");
+      rectangle(500, 1300, 150, 300, "gray");
+      rectangle(0, 1500, 4000, 2000, "green");
+      circle(2000, 70, 150, "yellow");
+
+      for (var rad = 0; rad < 5; rad++) {
+        for (var kol = 0; kol < 7; kol++) {
+          var x = 180 + kol * 120;
+          var y = 120 + rad * 120;
+          rectangle(x, y, 90, 110, "white");
+
+          if (gulFonster[rad][kol]) {
+            rectangle(x + 5, y + 5, 80, 100, "yellow");
+          } else if (byggnad[rad][kol] == 0) {
             rectangle(x + 5, y + 5, 80, 100, "skyblue");
           } else if (byggnad[rad][kol] == 1) {
             rectangle(x + 5, y + 5, 80, 100, "red");
           } else {
             rectangle(x + 5, y + 5, 80, 100, "black");
-    }
-}
-}
-text(50, 50, 30, "Poäng: " + poang, "black");
+          }
+        }
+      }
 
-// if (gulFonster[rad][kol]) {
-        //    rectangle(x, y, 90, 110, "yellow");
-        //  }
- if (tryckCooldown > 0) {
+      text(50, 50, 30, "Poäng: " + poang, "black");
+      text(350, 50, 30, "Liv: " + liv, "red");
+
+      if (tryckCooldown > 0) {
         tryckCooldown--;
       }
-// detta komadot gör så spelaren kan röra sig till vänster höger upp och ner
+
       if (tryckCooldown == 0) {
-        if (keyboard.up && playerRad > 0) {
-          playerRad--;
-          tryckCooldown = 8;
-        }
-        if (keyboard.down && playerRad < 11) {
-          playerRad++;
-          tryckCooldown = 8;
-        }
-        if (keyboard.left && playerKol > 0){
+        if (keyboard.left && playerKol > 0) {
           playerKol--;
           tryckCooldown = 8;
         }
@@ -87,50 +95,91 @@ text(50, 50, 30, "Poäng: " + poang, "black");
           playerKol++;
           tryckCooldown = 8;
         }
+        if (keyboard.up && !repAktivt) {
+          if (paMarken) {
+            repAktivt = true;
+            malRad = 4;
+            tryckCooldown = 8;
+          } else if (playerRad > 0) {
+            playerRad--;
+            playerY = 145 + playerRad * 120; // <-- ÄNDRAT
+            tryckCooldown = 8;
+          }
+        }
+        if (keyboard.down && !paMarken && !repAktivt) {
+          if (playerRad < 4) {
+            playerRad++;
+            playerY = 145 + playerRad * 120; // <-- ÄNDRAT
+            tryckCooldown = 8;
+          } else {
+            paMarken = true;
+            playerY = 1450; // <-- ÄNDRAT
+            tryckCooldown = 8;
+          }
+        }
         if (keyboard.space) {
-  gulFonster[playerRad][playerKol] = false;
-  if (byggnad[playerRad][playerKol] > 0) {
-    byggnad[playerRad][playerKol]--;
-    poang += 10;
-  }
-  tryckCooldown = 8;
-}
-        // 
-var playerX = 205 + playerKol * 120;
-      var playerY = 145 + playerRad * 120;
-      rectangle(playerX, playerY, 40, 50, "gold");
-    }
-    enemyTimer++;
-    if (enemyTimer > 60) {
-        enemyRad = random(5);
-        enemyKol = random (4);
-        if (byggnad[enemyRad][enemyKol] < 2) {
-    byggnad[enemyRad][enemyKol]++;
-    objektAktivt = true;
-objektX = 210 + enemyKol * 120;
-objektY = 170 + enemyRad * 120;
-  }
- // slarNu = true;
- gulFonster[enemyRad][enemyKol] = true;
-        enemyTimer = 0;
-  //enemyTimer = 0;
-    }
-    //if (slarNu > 0) {
-       // rectangle(180 + enemyKol * 120, 120 + enemyRad * 120, 90, 110, "yellow");
-    //}
-    rectangle(200 + enemyKol * 120, 140 + enemyRad * 120, 45, 45, "darkRed");{
-    }
-    if (objektAktivt) {
-  objektY += objektHastighet;
-  rectangle(objektX, objektY, 20, 20, "darkgray");
+          gulFonster[playerRad][playerKol] = false;
+          if (byggnad[playerRad][playerKol] > 0) {
+            byggnad[playerRad][playerKol]--;
+            poang += 10;
+          }
+          tryckCooldown = 8;
+        }
+      }
 
-  if (objektY > 1500) {
-    objektAktivt = false;
-  }
-}
-    
-    
-}
+      var playerX = 205 + playerKol * 120; // <-- ÄNDRAT (endast playerX beräknas här)
+
+      if (repAktivt) {
+        var malY = 145 + malRad * 120;
+        var repX = playerX + 20;
+
+        line(repX, playerY, repX, malY + 25, "white");
+        playerY -= repHastighet;
+
+        if (playerY <= malY) {
+          playerY = malY;
+          playerRad = malRad;
+          paMarken = false;
+          repAktivt = false;
+        }
+      }
+
+      rectangle(playerX, playerY, 40, 50, "gold");
+
+      enemyTimer++;
+      if (enemyTimer > 60) {
+        enemyRad = random(5);
+        enemyKol = random(7);
+        if (byggnad[enemyRad][enemyKol] < 2) {
+          byggnad[enemyRad][enemyKol]++;
+          objektAktivt = true;
+          objektX = 210 + enemyKol * 120;
+          objektY = 170 + enemyRad * 120;
+        }
+        gulFonster[enemyRad][enemyKol] = true;
+        enemyTimer = 0;
+      }
+
+      rectangle(200 + enemyKol * 120, 140 + enemyRad * 120, 45, 45, "darkRed");
+
+      if (objektAktivt) {
+        objektY += objektHastighet;
+        rectangle(objektX, objektY, 20, 20, "darkgray");
+        if (
+          objektX < playerX + 40 &&
+          objektX + 20 > playerX &&
+          objektY < playerY + 50 &&
+          objektY + 20 > playerY
+        ) {
+          liv--;
+          objektAktivt = false;
+        }
+
+        if (objektY > 1500) {
+          objektAktivt = false;
+        }
+      }
+    }
   </script>
 </body>
 </html>
