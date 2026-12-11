@@ -1,0 +1,16 @@
+jag gjorde ett spel som gick ut på attfixa fönster på en byggnad som skurken förstörde. spelet blev som jag hade tänkt een byggnad en spelare och en skurk
+det som var svårt var när jah skulle skriva kod tioll skuirkennn att förstör fönster först blev d4et att hsan förstörde flera och sen habn gjorde för snabbt men nu funkar allt
+det som ändrades var igentligen skulle jag ha fler banor och fler skurkar men han ej klart med det så gjorde så det aldrig kan sluta
+Datastrukturer: Du använder en 2D-array (byggnad[5][7]) för att hantera skadenivåer på samtliga 35 fönster med korrekt koordinatlogik (rad och kol).
+
+Spelmekanik & Tillstånd: Komplett spelloop med markstart, repklättring, kollisionshantering (AABB), slumpade extraliv, Game Over med omstart (R) samt dynamisk svårighetsgrad som skalar per 100 poäng.
+
+Ljud: Egenbyggda syntetiserade ljudeffekter via Web Audio API (AudioContext).
+
+Förbättringsområden (för A-nivå):
+
+Modularisering: Dela upp den stora update()-funktionen i mindre hjälpfunktioner (t.ex. ritaByggnad(), hanteraSpelare(), hanteraFiende()).
+
+Flera objekt: Använd en array för stenarna så att flera kan falla samtidigt på högre nivåer.
+
+Kodhygien: Rensa bort gamla kommentarer och håll språket på variabelnamnen konsekvent.

@@ -15,24 +15,20 @@
       [0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0]
     ];
-    var gulFonster = [
-      [false, false, false, false, false, false, false],
-      [false, false, false, false, false, false, false],
-      [false, false, false, false, false, false, false],
-      [false, false, false, false, false, false, false],
-      [false, false, false, false, false, false, false]
-    ];
     var enemyTimer = 0;
+    var enemyDelay = 60;
     var enemyRad = 0;
     var enemyKol = 1;
+    var blixtTimer = 0; // <-- ÄNDRAT (gul blixt när skurken slår)
     var playerRad = 4;
     var playerKol = 2;
-    var playerY = 1450; // <-- ÄNDRAT (sparas mellan bildrutor)
+    var playerY = 1450;
     var paMarken = true;
     var repAktivt = false;
     var malRad = 4;
     var repHastighet = 12;
     var poang = 0;
+    var niva = 1;
     var tryckCooldown = 0;
     var objektAktivt = false;
     var objektX = 0;
@@ -40,22 +36,61 @@
     var objektHastighet = 8;
     var liv = 3;
 
+    var extraLivAktivt = false;
+    var extraLivRad = 0;
+    var extraLivKol = 0;
+    var extraLivTimer = 0;
+
+    var ljud = new AudioContext();
+
+    function spelaLagaLjud() {
+      var osc = ljud.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, ljud.currentTime);
+      osc.frequency.setValueAtTime(780, ljud.currentTime + 0.08);
+      osc.connect(ljud.destination);
+      osc.start();
+      osc.stop(ljud.currentTime + 0.16);
+    }
+
+    function spelaKrossLjud() {
+      var osc = ljud.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(160, ljud.currentTime);
+      osc.frequency.setValueAtTime(70, ljud.currentTime + 0.1);
+      osc.connect(ljud.destination);
+      osc.start();
+      osc.stop(ljud.currentTime + 0.2);
+    }
+
+    function spelaLivLjud() {
+      var osc = ljud.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(600, ljud.currentTime);
+      osc.frequency.setValueAtTime(900, ljud.currentTime + 0.1);
+      osc.connect(ljud.destination);
+      osc.start();
+      osc.stop(ljud.currentTime + 0.2);
+    }
+
     function update() {
       clearScreen();
       if (liv <= 0) {
         fill("black");
         text(300, 300, 50, "GAME OVER", "red");
         text(300, 370, 30, "Poäng: " + poang, "white");
+        text(300, 420, 30, "Nivå: " + niva, "yellow");
         return;
       }
 
-    //   var bgColor = "#0000FF"
-    //   var bgTrans = "99"
+      // Öka svårighetsgraden för varje 100 poäng
+      niva = Math.floor(poang / 100) + 1;
+      enemyDelay = Math.max(15, 60 - (niva - 1) * 10);
+      objektHastighet = 8 + (niva - 1) * 2;
 
-      // text sträng till hex > ändra värdet > återställ till sträng 
-
-    //   fill(bgColor + bgTrans);
       fill("lightblue");
+      rectangle(2000, 900, 100, 1000, "darkbrown");
+      circle(2000, 900, 200, "green");
       rectangle(150, 80, 880, 2000, "brown");
       rectangle(500, 1300, 150, 300, "gray");
       rectangle(0, 1500, 4000, 2000, "green");
@@ -67,9 +102,8 @@
           var y = 120 + rad * 120;
           rectangle(x, y, 90, 110, "white");
 
-          if (gulFonster[rad][kol]) {
-            rectangle(x + 5, y + 5, 80, 100, "yellow");
-          } else if (byggnad[rad][kol] == 0) {
+          // <-- ÄNDRAT: Ritar skadan direkt så rött och svart alltid syns
+          if (byggnad[rad][kol] == 0) {
             rectangle(x + 5, y + 5, 80, 100, "skyblue");
           } else if (byggnad[rad][kol] == 1) {
             rectangle(x + 5, y + 5, 80, 100, "red");
@@ -79,8 +113,34 @@
         }
       }
 
+      // <-- ÄNDRAT: Kort gul blixt på rutan skurken precis slog
+      if (blixtTimer > 0) {
+        rectangle(180 + enemyKol * 120, 120 + enemyRad * 120, 90, 110, "yellow");
+        blixtTimer--;
+      }
+
+      // Slumpa fram extraliv på byggnaden ibland
+      if (!extraLivAktivt) {
+        extraLivTimer++;
+        if (extraLivTimer > 250) {
+          extraLivRad = random(5);
+          extraLivKol = random(7);
+          extraLivAktivt = true;
+          extraLivTimer = 0;
+        }
+      }
+
+      // Rita ut extralivet på byggnaden
+      if (extraLivAktivt) {
+        var livX = 225 + extraLivKol * 120;
+        var livY = 175 + extraLivRad * 120;
+        circle(livX, livY, 18, "lime");
+        text(livX - 11, livY + 6, 16, "+1", "black");
+      }
+
       text(50, 50, 30, "Poäng: " + poang, "black");
       text(350, 50, 30, "Liv: " + liv, "red");
+      text(550, 50, 30, "Nivå: " + niva, "darkblue");
 
       if (tryckCooldown > 0) {
         tryckCooldown--;
@@ -102,32 +162,33 @@
             tryckCooldown = 8;
           } else if (playerRad > 0) {
             playerRad--;
-            playerY = 145 + playerRad * 120; // <-- ÄNDRAT
+            playerY = 145 + playerRad * 120;
             tryckCooldown = 8;
           }
         }
         if (keyboard.down && !paMarken && !repAktivt) {
           if (playerRad < 4) {
             playerRad++;
-            playerY = 145 + playerRad * 120; // <-- ÄNDRAT
+            playerY = 145 + playerRad * 120;
             tryckCooldown = 8;
           } else {
             paMarken = true;
-            playerY = 1450; // <-- ÄNDRAT
+            playerY = 1450;
             tryckCooldown = 8;
           }
         }
-        if (keyboard.space) {
-          gulFonster[playerRad][playerKol] = false;
+        // <-- ÄNDRAT: Kan bara laga när spelaren är uppe på byggnaden
+        if (keyboard.space && !paMarken && !repAktivt) {
           if (byggnad[playerRad][playerKol] > 0) {
             byggnad[playerRad][playerKol]--;
             poang += 10;
+            spelaLagaLjud();
           }
           tryckCooldown = 8;
         }
       }
 
-      var playerX = 205 + playerKol * 120; // <-- ÄNDRAT (endast playerX beräknas här)
+      var playerX = 205 + playerKol * 120;
 
       if (repAktivt) {
         var malY = 145 + malRad * 120;
@@ -144,10 +205,23 @@
         }
       }
 
+      // Kolla om spelaren är uppe på byggnaden och tar extralivet
+      if (
+        extraLivAktivt &&
+        !paMarken &&
+        !repAktivt &&
+        playerRad == extraLivRad &&
+        playerKol == extraLivKol
+      ) {
+        liv++;
+        extraLivAktivt = false;
+        spelaLivLjud();
+      }
+
       rectangle(playerX, playerY, 40, 50, "gold");
 
       enemyTimer++;
-      if (enemyTimer > 60) {
+      if (enemyTimer > enemyDelay) {
         enemyRad = random(5);
         enemyKol = random(7);
         if (byggnad[enemyRad][enemyKol] < 2) {
@@ -155,8 +229,9 @@
           objektAktivt = true;
           objektX = 210 + enemyKol * 120;
           objektY = 170 + enemyRad * 120;
+          spelaKrossLjud();
         }
-        gulFonster[enemyRad][enemyKol] = true;
+        blixtTimer = 8; // <-- ÄNDRAT: Kort gul blixt (8 frames)
         enemyTimer = 0;
       }
 
